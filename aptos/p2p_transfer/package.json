@@ -6,6 +6,6 @@
     "main": "index.js",
     "type": "module",
     "dependencies": {
-      "@aptos-labs/ts-sdk": "^8.0.1"
+      "@aptos-labs/ts-sdk": "^8.0.2"
     }
   }
