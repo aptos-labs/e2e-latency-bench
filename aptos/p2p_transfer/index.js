@@ -4,6 +4,7 @@ import {
   APTOS_COIN,
   AptosConfig,
   Ed25519PrivateKey,
+  Network,
   parseTypeTag,
   TypeTagAddress,
   TypeTagU64,
@@ -24,9 +25,10 @@ const main = async () => {
   let config;
   if (CUSTOM_NETWORK) {
     config = new AptosConfig({
+      network: Network.CUSTOM,
       fullnode: CUSTOM_NETWORK,
       indexer: INDEXER_URL,
-  });
+    });
   } else {
     config = new AptosConfig({ network: CHAIN_NAME });
   }
@@ -50,6 +52,7 @@ const main = async () => {
       const sequenceNumber = BigInt(accountData.sequence_number);
 
       const buildStartTime = performance.now();
+      const gasUnitPriceEstimation = await aptos.getGasPriceEstimation();
       const transaction = await aptos.transaction.build.simple({
           sender: sender.accountAddress,
           data: {
@@ -60,11 +63,10 @@ const main = async () => {
           },
           options: {
             accountSequenceNumber: sequenceNumber,
+            gasUnitPrice: gasUnitPriceEstimation.gas_estimate,
             maxGasAmount: 1000,
           },
       });
-      const gasUnitPriceEstimatation = await aptos.getGasPriceEstimation();
-      transaction.rawTransaction.gas_unit_price = gasUnitPriceEstimatation.gas_estimate;
 
       const startTime = performance.now();
       const committedTransaction = await aptos.signAndSubmitTransaction({
